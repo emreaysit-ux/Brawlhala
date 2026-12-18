@@ -224,12 +224,12 @@ const ROSTER=[
 
 {id:'vesper',name:'Vesper',role:'Moth dancer',weapon:'War fans',bio:'Drawn to bright lights, loud music and exposed ledges.',
  trait:'Powdered wings',traitTxt:'Has one more jump than anyone else and falls slowly.',
- st:{pw:1.278,sp:7,jv:14,wt:.86,jumps:4,h:88,grav:.84},bars:[4,3,2,3],reach:82,
+ st:{pw:1.24,sp:7,jv:14,wt:.86,jumps:4,h:88,grav:.84},bars:[4,3,2,3],reach:82,
  mv:Object.assign(kit(86,50,-1,.98),{
   nh:sig({n:'Moon Dust',d:'A cloud of stinging dust hangs overhead.',s:13,a:12,r:17,anim:'raise',rng:[-60,60,-190,-30],on(w,f,k){if(k===0)shot(w,f,{type:'dust',x:0,y:-104,r:60,life:44,every:10,dmg:4,kb:6,g:1.5,ang:85,thru:1,pierce:9,fin:{dmg:9,kb:10,g:12.5,ang:85}})}}),
   sh:sig({n:'Cross Gale',d:'Two blades of wind that cross in the middle.',s:14,a:4,r:20,anim:'toss',rng:[30,380,-110,0],on(w,f,k){if(k===0)for(const[y,b]of[[-84,1.5],[-24,-1.5]])shot(w,f,{type:'gale',x:44,y,vx:12,vy:b,r:21,life:31,dmg:8,kb:8,g:7.6,ang:32,thru:1})}}),
   dh:sig({n:'Petal Spin',d:'A low travelling spin. Hits on both sides.',s:12,a:20,r:17,dmg:4,fin:7,multi:5,kb:10,g:11.5,ang:60,vel:4.5,out:1,anim:'twirl',hb:[[46,-34,38],[-46,-34,38]]}),
-  ul2:sig({n:'Thousand Wings',d:'A whirlwind of moths drifts forward.',s:14,a:10,r:20,anim:'raise',rng:[0,430,-200,0],on(w,f,k){if(k===0)shot(w,f,{type:'twister',x:70,y:-84,vx:4.6,vy:0,r:78,ry:100,life:92,every:9,dmg:3,kb:6,g:.6,ang:80,pull:1,thru:1,pierce:99,fin:{dmg:12,kb:12.5,g:13,ang:60}})}})})},
+  ul2:sig({n:'Thousand Wings',d:'A huge whirlwind of moths races forward and drags rivals along.',s:14,a:10,r:20,anim:'raise',rng:[0,640,-300,20],on(w,f,k){if(k===0)shot(w,f,{type:'twister',x:96,y:-118,vx:8.4,vy:0,r:112,ry:140,life:84,every:9,dmg:3,kb:6,g:.6,ang:80,pull:1,thru:1,pierce:99,fin:{dmg:12,kb:12.5,g:13,ang:60}})}})})},
 
 {id:'stilts',name:'Sir Stilts',role:'Heron knight',weapon:'Long pike',bio:'Took an oath of chivalry. Also eats frogs, which is awkward.',
  trait:'Long reach',traitTxt:'The farthest-reaching attacks on the islands.',
@@ -269,12 +269,12 @@ const ROSTER=[
 
 {id:'skip',name:'Skip',role:'River otter',weapon:'Driftwood boomerang',bio:'Throws it, catches it, throws it again. Has been doing this since breakfast.',
  trait:'Good catch',traitTxt:'Catching his boomerang fills some of his Riot meter.',
- st:{pw:0.888,sp:7.4,jv:15.4,wt:.9,jumps:3,h:82},bars:[4,3,2,4],reach:84,
+ st:{pw:0.87,sp:7.4,jv:15.4,wt:.9,jumps:3,h:82},bars:[4,3,2,4],reach:84,
  mv:Object.assign(kit(84,46,-1,.98,{nl:{anim:'jab'},sl:{anim:'swing'}}),{
   nh:sig({n:'Skyward Skip',d:'Straight up, then straight back down.',s:13,a:4,r:16,anim:'raise',rng:[-60,90,-330,0],on(w,f,k){if(k===0)shot(w,f,{type:'rang',x:14,y:-96,vx:0,vy:-19,drag:.9,ret:15,spd:15,r:24,life:80,dmg:10,kb:9.6,g:11.4,ang:86,thru:1,pierce:9})}}),
   sh:sig({n:'Long Return',d:'Out across the arena and home again, hitting both ways.',s:13,a:4,r:16,anim:'toss',rng:[30,430,-110,0],on(w,f,k){if(k===0)shot(w,f,{type:'rang',x:40,y:-50,vx:19,vy:0,drag:.93,ret:19,spd:16,r:24,life:90,dmg:9,kb:9.2,g:10.6,ang:34,thru:1,pierce:9})}}),
   dh:sig({n:'Belly Slide',d:'Slides along the ground and pops rivals up.',s:11,a:16,r:20,dmg:14,kb:10,g:12,ang:80,anim:'sweep',vel:12.5,hb:[[34,-20,34]]}),
-  ul2:sig({n:'Driftwood Storm',d:'Five boomerangs sweep right across the arena, then all come home.',s:14,a:4,r:20,anim:'toss',rng:[0,640,-400,120],on(w,f,k){if(k===0)for(const a of[-34,-17,0,17,34]){const r=a*Math.PI/180;shot(w,f,{type:'rang',x:40,y:-56,vx:Math.cos(r)*24,vy:Math.sin(r)*24,drag:.975,ret:31,spd:23,r:31,life:150,dmg:9,kb:10.4,g:11.6,ang:38,thru:1,pierce:9})}}})})}
+  ul2:sig({n:'Driftwood Storm',d:'Five boomerangs sweep right across the arena, then all come home.',s:14,a:4,r:20,anim:'toss',rng:[0,520,-360,110],on(w,f,k){if(k===0)for(const a of[-34,-17,0,17,34]){const r=a*Math.PI/180;shot(w,f,{type:'rang',x:40,y:-56,vx:Math.cos(r)*22,vy:Math.sin(r)*22,drag:.97,ret:27,spd:21,r:30,life:130,dmg:9,kb:10.4,g:11.6,ang:38,thru:1,pierce:9})}}})})}
 ];
 for(const c of ROSTER)for(const k in c.mv){const m=c.mv[k];m.k=k;m.ult=k==='ul2';if(!m.rng){let a=1e9,b=-1e9,e=1e9,d=-1e9;for(const h of m.hb){a=Math.min(a,h[0]-h[2]);b=Math.max(b,h[0]+h[2]);e=Math.min(e,h[1]-h[2]);d=Math.max(d,h[1]+h[2])}
   if(m.vel)b+=m.vel*m.a*.8;if(m.push)b+=m.push*4;if(m.hop){b+=m.hop[0]*m.a*.6;e+=m.hop[1]*5}if(m.rise)e-=110;if(m.pound)d+=170;m.rng=[a,b,e,d]}}
@@ -505,6 +505,7 @@ function projectiles(w){
       let dir=p.out?(v.x<p.x?-1:1):p.vx?Math.sign(p.vx):v.x<own.x?-1:1;
       if(p.pull&&!fin){dir=v.x<p.x?1:-1}
       const fr=hurt(w,v,{by:p.own,dmg:q.dmg,kb:q.kb,g:q.g,ang:q.ang,dir,pow:p.pow||1,x:(clamp(p.x,v.x-v.hw,v.x+v.hw)+v.x)/2,y:clamp(p.y,v.y-v.h,v.y)});
+      if(p.pull&&!fin&&v.st==='stun')v.vx+=p.vx*.95;
       if(p.every)v.frz=Math.min(v.frz,2);
       if(!p.every&&--p.pierce<=0){p.life=0;ev(w,'poof',{x:p.x,y:p.y,type:p.type})}
       if(p.life<=0)break;
@@ -1046,8 +1047,9 @@ function proj(c,p,x,y,t){
   case'wave':c.scale(d,1);two(()=>{b.sh('#ffd25a',q=>{q.moveTo(-28,24);q.bezierCurveTo(-20,-26,10,-46,26,-34);q.bezierCurveTo(10,-22,14,6,30,24);q.closePath()});b.sh('#fff3c4',q=>{q.moveTo(-12,24);q.bezierCurveTo(-6,-8,4,-20,14,-18);q.bezierCurveTo(6,-4,8,12,16,24);q.closePath()},1.6)});break;
   case'root':{const g=u<.3?eo(u/.3):u>.75?1-(u-.75)/.25:1;c.translate(0,48);c.scale(1,g);two(()=>{for(const[q0,h,w,co]of[[-26,62,13,'#ffd9e4'],[24,70,13,'#ffd9e4'],[0,108,19,'#ee3a73']])b.sh(co,q=>{q.moveTo(q0-w,0);q.quadraticCurveTo(q0-w*.6,-h*.6,q0+w*.3,-h);q.quadraticCurveTo(q0+w*.9,-h*.5,q0+w,0);q.closePath()})});break}
   case'dust':case'twister':{const tw=p.type==='twister',fade=clamp(Math.min(p.age/6,p.life/8),0,1);c.globalAlpha=fade;
-    if(tw)for(let i=0;i<7;i++){const yy=96-i*31,w=(26+i*11)*(1+.1*Math.sin(t*12+i)),xx=Math.sin(t*9+i*.9)*10;s(c,INK,11,q=>q.ellipse(xx,yy,w,w*.23,0,.4,Math.PI*1.7));s(c,i%2?'#ffe3a6':'#e08ba3',6.5,q=>q.ellipse(xx,yy,w,w*.23,0,.4,Math.PI*1.7))}
-    for(let i=0;i<(tw?13:17);i++){const a=i*2.4+t*(tw?7:2.2),r=p.r*(.25+.75*((i*.618)%1)),X=Math.cos(a)*r,Y=tw?98-((i*.377+t*.9)%1)*200:Math.sin(a)*r*.8;b.o=0;c.save();c.translate(X,Y);c.rotate(a);if(tw||i%3===0){const fl=Math.abs(Math.sin(t*20+i));b.sh('#ffe3a6',q=>{q.ellipse(-4*fl-1,0,5*fl+1,6,0,0,TAU);q.ellipse(4*fl+1,0,5*fl+1,6,0,0,TAU)},1.6)}else{f(c,i%2?'#ffe9b8':'#ffc2d1',circ(0,0,4+i%4*2))}c.restore()}break}
+    const kx=tw?p.r/78:1,ky=tw?(p.ry||100)/100:1;
+    if(tw)for(let i=0;i<7;i++){const yy=(96-i*31)*ky,w=(26+i*11)*kx*(1+.1*Math.sin(t*12+i)),xx=Math.sin(t*9+i*.9)*10*kx;s(c,INK,11*Math.sqrt(kx),q=>q.ellipse(xx,yy,w,w*.23,0,.4,Math.PI*1.7));s(c,i%2?'#ffe3a6':'#e08ba3',6.5*Math.sqrt(kx),q=>q.ellipse(xx,yy,w,w*.23,0,.4,Math.PI*1.7))}
+    for(let i=0;i<(tw?20:17);i++){const a=i*2.4+t*(tw?9:2.2),r=p.r*(.25+.75*((i*.618)%1)),X=Math.cos(a)*r,Y=tw?(98-((i*.377+t*1.2)%1)*200)*ky:Math.sin(a)*r*.8;b.o=0;c.save();c.translate(X,Y);c.rotate(a);if(tw||i%3===0){const fl=Math.abs(Math.sin(t*20+i));b.sh('#ffe3a6',q=>{q.ellipse(-4*fl-1,0,5*fl+1,6,0,0,TAU);q.ellipse(4*fl+1,0,5*fl+1,6,0,0,TAU)},1.6)}else{f(c,i%2?'#ffe9b8':'#ffc2d1',circ(0,0,4+i%4*2))}c.restore()}break}
   case'gale':c.scale(d,1);c.rotate(Math.atan2(p.vy,Math.abs(p.vx))*.6);c.globalAlpha=clamp(p.life/6,0,1);two(()=>b.sh('#fff',q=>{q.moveTo(-10,-27);q.quadraticCurveTo(34,0,-10,27);q.quadraticCurveTo(10,0,-10,-27);q.closePath()}));s(c,'#ffc2d1',4,q=>{q.moveTo(-26,-13);q.quadraticCurveTo(-10,0,-26,13)});break;
   case'pike':c.rotate(Math.PI/2+Math.atan2(p.vx,p.vy)*-1);two(()=>{b.ln('#9a5f35',4,[-70,0,20,0]);b.sh('#dfe8f0',poly(18,-5,28,-11,56,0,28,11,18,5));b.sh('#e0402f',poly(12,2,18,2,14,16,8,12),1.5)});break;
   case'spray':{const g=1-u;for(let i=0;i<9;i++){const X=(i-4)*8*(1+u),Y=u*44+((i*13)%5)*7;f(c,INK,circ(X,Y,6*g+2));f(c,i%2?'#bdeefa':'#57bfe0',circ(X,Y,6*g))}break}
