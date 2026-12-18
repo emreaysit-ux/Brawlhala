@@ -44,7 +44,7 @@ function enter(ws,r,m){
   r.pl.push(p);ws.r=r;ws.p=p;send(ws,{k:'in',code:r.code,tok:p.tok,id:p.id});timer(r);tell(r)}
 function timer(r){ // quick-match rooms start by themselves once two people are in
   if(!r.pub)return;const n=on(r).length;
-  if(r.w||n<2)r.auto=0;else if(!r.auto)r.auto=Date.now()+(r.last<0?12000:20000);else if(n===4)r.auto=Math.min(r.auto,Date.now()+6000)}
+  if(r.w||n<2)r.auto=0;else if(!r.auto)r.auto=Date.now()+(r.last<0?12000:20000);else if(n===5)r.auto=Math.min(r.auto,Date.now()+6000)}
 function leave(p,r,quit){
   if(p.ws){p.ws.r=p.ws.p=null;p.ws=null}
   if(!r.pl.includes(p))return;
@@ -55,9 +55,9 @@ function leave(p,r,quit){
   timer(r);tell(r)}
 function forfeit(r,p){const f=r.w.fs[p.slot];p.slot=-1;if(!f||f.out)return;f.stocks=0;f.st='dead';f.t=0;f.m=null;f.frz=0;f.stun=0}
 function start(r){
-  const ps=on(r).slice(0,4);for(const p of r.pl.slice())if(!p.ws)r.pl.splice(r.pl.indexOf(p),1);
+  const ps=on(r).slice(0,5);for(const p of r.pl.slice())if(!p.ws)r.pl.splice(r.pl.indexOf(p),1);
   if(r.w||!ps.length)return;
-  const cpu=Math.min(r.opt.cpu,4-ps.length);if(ps.length+cpu<2)return;
+  const cpu=Math.min(r.opt.cpu,5-ps.length);if(ps.length+cpu<2)return;
   let stage=r.opt.stage;if(stage<0)do stage=rnd(5);while(stage===r.last);r.last=stage;
   const fighters=ps.map(p=>({c:p.c})),used=new Set(fighters.map(f=>f.c)),names=ps.map(p=>p.name);
   for(let i=0;i<cpu;i++){let c;do c=rnd(N);while(used.has(c)&&used.size<N);used.add(c);fighters.push({c,ai:r.opt.lv});names.push(cpu>1?'CPU '+(i+1):'CPU')}
@@ -73,7 +73,7 @@ function finish(r){
 
 /* ---- the fight clock: 60 steps and 30 updates a second ---- */
 function stepRoom(r){
-  const w=r.w,inp=[0,0,0,0];
+  const w=r.w,inp=[0,0,0,0,0];
   for(const p of r.pl){if(p.slot<0)continue;
     if(p.q.length){p.dry=0;let m=p.q.shift();p.ack=(p.ack+1)&65535;
       if(p.q.length<p.slack)p.slack=p.q.length;
@@ -106,14 +106,14 @@ setInterval(()=>{for(const ws of wss.clients){if(!ws.live){ws.terminate();contin
 /* ---- messages ---- */
 const ON={
   create(ws,m){if(ws.r)return;if(rooms.size>=MAXROOMS)return send(ws,{k:'err',m:'The server is full. Try again in a minute.'});enter(ws,makeRoom(0),m)},
-  join(ws,m){if(ws.r)return;const r=rooms.get(String(m.code||'').toUpperCase().slice(0,4));if(!r)return send(ws,{k:'err',m:'No room has that code. Check it with your friend.'});if(r.pl.length>=4)return send(ws,{k:'err',m:'That room is full.'});enter(ws,r,m)},
-  quick(ws,m){if(ws.r)return;let b=null;for(const r of rooms.values())if(r.pub&&!r.w&&r.pl.length<4&&on(r).length&&(!b||r.born<b.born))b=r;if(!b){if(rooms.size>=MAXROOMS)return send(ws,{k:'err',m:'The server is full. Try again in a minute.'});b=makeRoom(1)}enter(ws,b,m)},
+  join(ws,m){if(ws.r)return;const r=rooms.get(String(m.code||'').toUpperCase().slice(0,4));if(!r)return send(ws,{k:'err',m:'No room has that code. Check it with your friend.'});if(r.pl.length>=5)return send(ws,{k:'err',m:'That room is full.'});enter(ws,r,m)},
+  quick(ws,m){if(ws.r)return;let b=null;for(const r of rooms.values())if(r.pub&&!r.w&&r.pl.length<5&&on(r).length&&(!b||r.born<b.born))b=r;if(!b){if(rooms.size>=MAXROOMS)return send(ws,{k:'err',m:'The server is full. Try again in a minute.'});b=makeRoom(1)}enter(ws,b,m)},
   re(ws,m){if(ws.r)return;const r=rooms.get(String(m.code||'')),p=r&&r.pl.find(x=>x.tok===m.tok);if(!p)return send(ws,{k:'lost'});
     if(p.ws){const o=p.ws;o.r=o.p=null;p.ws=null;try{o.close()}catch(e){}}
     p.ws=ws;p.gone=0;p.away=0;p.q.length=0;p.mask=0;ws.r=r;ws.p=p;send(ws,{k:'in',code:r.code,tok:p.tok,id:p.id,re:1});
     if(r.w&&p.slot>=0){p.ack=0;send(ws,{k:'begin',cfg:r.cfg,names:r.names,slot:p.slot,mid:r.mid,re:1,d:SIM.save(r.w)})}all(r,{k:'note',t:'back',n:p.name});timer(r);tell(r)},
   set(ws,m){if(!ws.r)return;ws.p.c=int(m.c,0,N-1,ws.p.c);if(m.name!==undefined)ws.p.name=cleanName(m.name);tell(ws.r)},
-  opt(ws,m){const r=ws.r;if(!r||r.pub||r.host!==ws.p.id||r.w)return;const o=r.opt;o.stage=int(m.stage,-1,4,o.stage);o.stocks=int(m.stocks,1,5,o.stocks);o.cpu=int(m.cpu,0,3,o.cpu);o.lv=int(m.lv,0,2,o.lv);tell(r)},
+  opt(ws,m){const r=ws.r;if(!r||r.pub||r.host!==ws.p.id||r.w)return;const o=r.opt;o.stage=int(m.stage,-1,4,o.stage);o.stocks=int(m.stocks,1,5,o.stocks);o.cpu=int(m.cpu,0,4,o.cpu);o.lv=int(m.lv,0,2,o.lv);tell(r)},
   start(ws){const r=ws.r;if(!r||r.pub||r.host!==ws.p.id)return;start(r)},
   away(ws,m){if(ws.p){ws.p.away=m.v?1:0;ws.p.mask=0}},
   leave(ws){if(ws.r)leave(ws.p,ws.r,true)},
