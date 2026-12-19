@@ -281,7 +281,7 @@ const ROSTER=[
  st:{pw:1,sp:5.6,jv:14.4,wt:1.22,jumps:3,h:92},bars:[1,4,5,3],reach:94,
  mv:Object.assign(kit(94,48,1,1.1,{nl:{anim:'jab'},sl:{anim:'swing'},dl:{anim:'sweep'},ul:{anim:'over'},sa:{anim:'swing'}}),{
   nh:sig({n:'Fry Fountain',d:'A whole carton of fries sprays up into the air.',s:14,a:4,r:22,anim:'raise',rng:[-110,150,-340,0],on(w,f,k){if(k===0)for(let i=0;i<7;i++)shot(w,f,{type:'fry',x:20,y:-96,vx:(i-3)*1.7,vy:-16-(i%3)*2.2,grav:.55,r:13,ry:17,life:46,dmg:3.6,kb:7.4,g:7.6,ang:84,rot:(i-3)*.3})}}),
-  sh:sig({n:'Burger Bounce',d:'Hurls a giant burger that bounces along the floor.',s:15,a:4,r:20,anim:'toss',rng:[30,520,-150,0],on(w,f,k){if(k===0)shot(w,f,{type:'burger',x:44,y:-70,vx:10.5,vy:-8,grav:.72,roll:1,bounce:1,r:26,life:84,dmg:13,kb:9.6,g:10.8,ang:40})}}),
+  sh:sig({n:'Burger Bounce',d:'Hurls a giant burger that bounces along the floor.',s:15,a:4,r:20,anim:'toss',rng:[30,450,-130,0],on(w,f,k){if(k===0)shot(w,f,{type:'burger',x:40,y:-66,vx:8.6,vy:-7.4,grav:.72,roll:1,bounce:1,r:21,life:56,dmg:13,kb:9.6,g:10.8,ang:40})}}),
   dh:sig({n:'Ketchup Spill',d:'A wave of ketchup sweeps along the ground and pops rivals up.',s:14,a:4,r:22,anim:'slam',rng:[20,330,-90,10],on(w,f,k){if(k===0)shot(w,f,{type:'ketchup',x:56,y:-16,vx:9.5,vy:0,r:30,ry:20,life:30,ground:1,thru:1,pierce:9,dmg:13,kb:9.4,g:11.2,ang:86})}}),
   ul2:sig({n:'All You Can Eat',d:'Inhales nearby rivals, chews, then spits them out. The more damage they have, the farther they fly.',s:16,a:80,r:22,anim:'gulp',eat:1,armor:1,rng:[-30,390,-180,100],on(w,f,k){gulp(w,f,k)}})})}
 ];
@@ -1114,7 +1114,7 @@ function proj(c,p,x,y,t){
   switch(p.type){
   case'plane':c.scale(d,1);c.rotate(Math.atan2(p.vy,Math.abs(p.vx))+Math.sin(t*14+p.y)*.08);{const k=p.r/15;c.scale(k,k)}two(()=>{b.sh('#fff',poly(22,0,-16,-13,-9,0));b.sh('#bfe3e6',poly(22,0,-9,0,-14,9))});b.st('#e9503a',2,q=>{q.moveTo(-8,-6);q.lineTo(6,-2)});break;
   case'fry':c.rotate(Math.atan2(p.vy,p.vx)+p.rot);two(()=>b.sh('#ffd23f',rr(-14,-3.5,28,7,2),1.6));b.dt('#e9a520',rr(-14,1,28,2.5,1));break;
-  case'burger':c.rotate(p.rot*.4);two(()=>ART.FOOD.burger(Object.assign(b,{}),0));break;
+  case'burger':{c.rotate(p.rot*.4);const k=p.r/22;c.scale(k,k);c.translate(-26,2);two(()=>ART.FOOD.burger(b,0));if(p.life<8)c.globalAlpha=1;break}
   case'ketchup':{c.scale(d,1);const g=Math.min(1,p.age/5)*(p.life<6?p.life/6:1);c.globalAlpha=g;two(()=>b.sh('#e0402f',q=>{q.moveTo(-70,16);q.quadraticCurveTo(-40,4,-6,6);q.bezierCurveTo(10,-26,34,-30,40,-6);q.quadraticCurveTo(46,8,40,16);q.closePath()}));b.dt('#ff6a5a',ell(18,-8,9,5,-.3));for(let i=0;i<5;i++)f(c,'#e0402f',circ(-60+i*14,10-((p.age*3+i*11)%14),3));break}
   case'rang':c.rotate(p.rot);{const k=p.r/24;c.scale(k,k)}b.bw=8;two(()=>ART.RANG(b));break;
   case'rock':c.rotate(p.rot);two(()=>b.sh('#8c7a6b',poly(-14,-8,-4,-16,10,-13,16,-2,10,12,-6,15,-16,6)));b.dt('#b4a392',poly(-10,-7,-3,-13,8,-11,2,-4));b.dt('#ffd34a',circ(5,6,2.6));break;
