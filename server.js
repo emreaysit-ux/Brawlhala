@@ -34,10 +34,10 @@ const send=(ws,o)=>{if(ws&&ws.readyState===1)ws.send(typeof o==='string'?o:JSON.
 const on=r=>r.pl.filter(p=>p.ws);
 const all=(r,o)=>{const s=JSON.stringify(o);for(const p of r.pl)if(p.ws)send(p.ws,s)};
 function tell(r){const pl=r.pl.map(p=>({id:p.id,n:p.name,c:p.c,on:!!p.ws,h:p.id===r.host?1:0}));
-  for(const p of r.pl)if(p.ws)send(p.ws,{k:'room',code:r.code,you:p.id,pub:r.pub,pl,opt:r.opt,play:!!r.w,auto:r.auto?Math.max(0,Math.ceil((r.auto-Date.now())/1000)):0})}
+  const tr=tourView(r);for(const p of r.pl)if(p.ws)send(p.ws,{k:'room',code:r.code,you:p.id,pub:r.pub,pl,opt:r.opt,play:!!r.w,tr,auto:r.auto?Math.max(0,Math.ceil((r.auto-Date.now())/1000)):0})}
 
 /* ---- rooms ---- */
-function makeRoom(pub){const r={code:newCode(),pub:pub?1:0,pl:[],host:0,ids:1,opt:{stage:-1,stocks:3,cpu:0,lv:1},w:null,tick:0,acc:0,crit:[],auto:0,last:-1,born:Date.now(),idle:0};rooms.set(r.code,r);return r}
+function makeRoom(pub){const r={code:newCode(),pub:pub?1:0,pl:[],host:0,ids:1,opt:{stage:-1,stocks:3,cpu:0,lv:1,mode:0},tr:null,w:null,tick:0,acc:0,crit:[],auto:0,last:-1,born:Date.now(),idle:0};rooms.set(r.code,r);return r}
 function enter(ws,r,m){
   const p={id:r.ids++,name:cleanName(m.name),c:int(m.c,0,N-1,0),ws,tok:crypto.randomBytes(12).toString('hex'),q:[],mask:0,ack:0,dry:0,slack:99,slot:-1,gone:0,away:0};
   if(!r.pl.some(x=>x.id===r.host))r.host=p.id;
@@ -48,13 +48,41 @@ function timer(r){ // quick-match rooms start by themselves once two people are 
 function leave(p,r,quit){
   if(p.ws){p.ws.r=p.ws.p=null;p.ws=null}
   if(!r.pl.includes(p))return;
-  if(r.w&&p.slot>=0&&!quit){p.gone=Date.now();p.mask=0;p.q.length=0;all(r,{k:'note',t:'drop',n:p.name})} // 15 seconds to come back
+  const entrant=r.tr&&!r.tr.done&&r.tr.ent.some(e=>e.id===p.id);
+  if(((r.w&&p.slot>=0)||entrant)&&!quit){p.gone=Date.now();p.mask=0;p.q.length=0;all(r,{k:'note',t:'drop',n:p.name})} // 15 seconds to come back
   else{if(r.w&&p.slot>=0){forfeit(r,p);all(r,{k:'note',t:'left',n:p.name})}r.pl.splice(r.pl.indexOf(p),1)}
   if(r.host===p.id||!r.pl.some(x=>x.id===r.host)){const h=on(r)[0]||r.pl[0];if(h)r.host=h.id}
   if(!r.pl.length){rooms.delete(r.code);return}
   timer(r);tell(r)}
 function forfeit(r,p){const f=r.w.fs[p.slot];p.slot=-1;if(!f||f.out)return;f.stocks=0;f.st='dead';f.t=0;f.m=null;f.frz=0;f.stun=0}
+/* ---- tournaments: eight places, people first and computers in the rest. One match at a time; everyone else watches. ---- */
+const cap=r=>r.opt.mode===1?8:5;
+function tourStart(r){
+  const ps=on(r).slice(0,8);for(const p of r.pl.slice())if(!p.ws)r.pl.splice(r.pl.indexOf(p),1);
+  if(r.w||!ps.length)return;
+  const ent=ps.map(p=>({id:p.id,n:p.name,c:p.c,cpu:0})),used=new Set(ent.map(e=>e.c));let k=1;
+  while(ent.length<8){let c;do c=rnd(N);while(used.has(c)&&used.size<N);used.add(c);ent.push({id:0,n:'CPU '+(k++),c,cpu:1})}
+  for(let i=7;i>0;i--){const j=rnd(i+1);[ent[i],ent[j]]=[ent[j],ent[i]]}
+  r.tr={ent,res:[[-1,-1,-1,-1],[-1,-1],[-1]],cur:null,next:Date.now()+7000,done:0,champ:-1,n:(r.tr?r.tr.n:0)+1};r.auto=0;tell(r)}
+function tourView(r){const t=r.tr;if(!t)return null;return{ent:t.ent.map(e=>({n:e.n,c:e.c,cpu:e.cpu,id:e.id})),res:t.res,cur:t.cur,done:t.done,champ:t.champ,n:t.n,next:t.done||t.cur?0:Math.max(0,Math.ceil((t.next-Date.now())/1000))}}
+const side=(t,rd,m,j)=>rd===0?m*2+j:t.res[rd-1][m*2+j];
+function nextMatch(t){for(let rd=0;rd<3;rd++)for(let m=0;m<t.res[rd].length;m++)if(t.res[rd][m]<0){const a=side(t,rd,m,0),b=side(t,rd,m,1);if(a>=0&&b>=0)return{rd,m,a,b}}return null}
+function tourWin(r,mt,e){const t=r.tr;t.res[mt.rd][mt.m]=e;t.cur=null;if(mt.rd===2){t.done=1;t.champ=e}t.next=Date.now()+(t.done?0:mt.live?9000:2600);tell(r)}
+function tourTick(r,now){const t=r.tr;if(!t||t.done||r.w||t.cur||now<t.next)return;const mt=nextMatch(t);if(!mt)return;
+  const here=e=>{const x=t.ent[e];return x.cpu?1:r.pl.some(p=>p.id===x.id)?2:0},ha=here(mt.a),hb=here(mt.b);
+  if(ha<2&&hb<2){/* no person in it: a quick result so the bracket keeps moving */tourWin(r,mt,!ha&&hb?mt.b:!hb&&ha?mt.a:rnd(2)?mt.a:mt.b);return}
+  if(!ha||!hb){tourWin(r,mt,ha?mt.a:mt.b);return} // walkover: the other person has left
+  let stage=r.opt.stage;if(stage<0)do stage=rnd(5);while(stage===r.last);r.last=stage;
+  const es=[t.ent[mt.a],t.ent[mt.b]],fighters=es.map(e=>e.cpu?{c:e.c,ai:r.opt.lv}:{c:e.c});
+  for(const p of r.pl)p.slot=-1;
+  es.forEach((e,i)=>{if(e.cpu)return;const p=r.pl.find(x=>x.id===e.id);p.slot=i;p.q.length=0;p.mask=0;p.ack=0;p.dry=0;p.slack=99});
+  t.cur={rd:mt.rd,m:mt.m,a:mt.a,b:mt.b};
+  r.cfg={stage,fighters,stocks:r.opt.stocks,seed:rnd(2**31-2)+1,count:190};r.names=es.map(e=>e.n);r.w=SIM.create(r.cfg);r.tick=0;r.acc=0;r.crit=[];r.mid=r.mid?r.mid+1:1;r.at=process.hrtime.bigint();
+  for(const p of r.pl)if(p.ws)send(p.ws,{k:'begin',cfg:r.cfg,names:r.names,slot:p.slot,spec:p.slot<0?1:0,mid:r.mid,rd:mt.rd});
+  tell(r)}
 function start(r){
+  if(r.opt.mode===1&&!r.pub){if(!r.tr||r.tr.done)tourStart(r);return}
+  r.tr=null;
   const ps=on(r).slice(0,5);for(const p of r.pl.slice())if(!p.ws)r.pl.splice(r.pl.indexOf(p),1);
   if(r.w||!ps.length)return;
   const cpu=Math.min(r.opt.cpu,5-ps.length);if(ps.length+cpu<2)return;
@@ -67,8 +95,9 @@ function start(r){
   for(const p of ps)send(p.ws,{k:'begin',cfg:r.cfg,names,slot:p.slot,mid:r.mid});
   tell(r)}
 function finish(r){
-  const w=r.w,left=w.fs[w.winner];all(r,{k:'over',mid:r.mid,win:w.winner,names:r.names,st:SIM.save(w),lone:left?0:1});
-  r.w=null;for(const p of r.pl.slice()){p.slot=-1;p.q.length=0;if(!p.ws)r.pl.splice(r.pl.indexOf(p),1)}
+  const w=r.w,left=w.fs[w.winner],t=r.tr&&r.tr.cur?r.tr:null;all(r,{k:'over',mid:r.mid,win:w.winner,names:r.names,st:SIM.save(w),lone:left?0:1,tour:t?{rd:t.cur.rd,champ:t.cur.rd===2?1:0}:0});
+  if(t)tourWin(r,{rd:t.cur.rd,m:t.cur.m,live:1},w.winner===1?t.cur.b:t.cur.a);
+  r.w=null;const now=Date.now();for(const p of r.pl.slice()){p.slot=-1;p.q.length=0;if(!p.ws&&!(r.tr&&!r.tr.done&&p.gone&&now-p.gone<15000))r.pl.splice(r.pl.indexOf(p),1)}
   if(!r.pl.length){rooms.delete(r.code);return}if(!r.pl.some(x=>x.id===r.host))r.host=r.pl[0].id;timer(r);tell(r)}
 
 /* ---- the fight clock: 60 steps and 30 updates a second ---- */
@@ -85,8 +114,8 @@ function stepRoom(r){
   SIM.step(w,inp);r.tick++;
   for(const e of w.ev)if(e.k==='ko'||e.k==='go'||e.k==='end')r.crit.push(e);
   if(r.tick%2===0){const st=JSON.stringify(SIM.save(w)),cr=r.crit.length?JSON.stringify(r.crit):'0';r.crit=[];
-    for(const p of r.pl){if(p.slot<0||!p.ws||p.ws.readyState!==1)continue;
-      if(p.ws.bufferedAmount<65536)p.ws.send(`{"k":"s","a":${p.ack},"n":${r.tick},"e":${cr},"d":${st}}`);
+    for(const p of r.pl){if((p.slot<0&&!r.tr)||!p.ws||p.ws.readyState!==1)continue;
+      if(p.ws.bufferedAmount<65536)p.ws.send(`{"k":"s","a":${p.slot<0?0:p.ack},"n":${r.tick},"e":${cr},"d":${st}}`);
       else if(cr!=='0')p.ws.send(`{"k":"e","e":${cr}}`)}}
   if(w.phase==='end'&&w.pt>125)finish(r)}
 const STEP=1e9/60;
@@ -100,20 +129,22 @@ setInterval(()=>{const now=Date.now();
     for(const p of r.pl.slice())if(!p.ws&&p.gone&&now-p.gone>15000){if(r.w&&p.slot>=0)forfeit(r,p);r.pl.splice(r.pl.indexOf(p),1);all(r,{k:'note',t:'left',n:p.name});if(!r.pl.some(x=>x.id===r.host)&&r.pl.length)r.host=(on(r)[0]||r.pl[0]).id;tell(r)}
     if(!r.pl.length){rooms.delete(r.code);continue}
     if(r.auto&&now>=r.auto){r.auto=0;start(r)}
+    if(r.tr){tourTick(r,now);const t=r.tr;if(t&&!t.cur&&!t.done){const s=Math.max(0,Math.ceil((t.next-now)/1000));if(s!==t.sec){t.sec=s;tell(r)}}}
   }},250);
 setInterval(()=>{for(const ws of wss.clients){if(!ws.live){ws.terminate();continue}ws.live=false;try{ws.ping()}catch(e){}}},15000);
 
 /* ---- messages ---- */
 const ON={
   create(ws,m){if(ws.r)return;if(rooms.size>=MAXROOMS)return send(ws,{k:'err',m:'The server is full. Try again in a minute.'});enter(ws,makeRoom(0),m)},
-  join(ws,m){if(ws.r)return;const r=rooms.get(String(m.code||'').toUpperCase().slice(0,4));if(!r)return send(ws,{k:'err',m:'No room has that code. Check it with your friend.'});if(r.pl.length>=5)return send(ws,{k:'err',m:'That room is full.'});enter(ws,r,m)},
+  join(ws,m){if(ws.r)return;const r=rooms.get(String(m.code||'').toUpperCase().slice(0,4));if(!r)return send(ws,{k:'err',m:'No room has that code. Check it with your friend.'});if(r.pl.length>=cap(r))return send(ws,{k:'err',m:'That room is full.'});enter(ws,r,m)},
   quick(ws,m){if(ws.r)return;let b=null;for(const r of rooms.values())if(r.pub&&!r.w&&r.pl.length<5&&on(r).length&&(!b||r.born<b.born))b=r;if(!b){if(rooms.size>=MAXROOMS)return send(ws,{k:'err',m:'The server is full. Try again in a minute.'});b=makeRoom(1)}enter(ws,b,m)},
   re(ws,m){if(ws.r)return;const r=rooms.get(String(m.code||'')),p=r&&r.pl.find(x=>x.tok===m.tok);if(!p)return send(ws,{k:'lost'});
     if(p.ws){const o=p.ws;o.r=o.p=null;p.ws=null;try{o.close()}catch(e){}}
     p.ws=ws;p.gone=0;p.away=0;p.q.length=0;p.mask=0;ws.r=r;ws.p=p;send(ws,{k:'in',code:r.code,tok:p.tok,id:p.id,re:1});
-    if(r.w&&p.slot>=0){p.ack=0;send(ws,{k:'begin',cfg:r.cfg,names:r.names,slot:p.slot,mid:r.mid,re:1,d:SIM.save(r.w)})}all(r,{k:'note',t:'back',n:p.name});timer(r);tell(r)},
+    if(r.w&&p.slot>=0){p.ack=0;send(ws,{k:'begin',cfg:r.cfg,names:r.names,slot:p.slot,mid:r.mid,re:1,d:SIM.save(r.w)})}
+    else if(r.w&&r.tr)send(ws,{k:'begin',cfg:r.cfg,names:r.names,slot:-1,spec:1,mid:r.mid,re:1,rd:r.tr.cur?r.tr.cur.rd:0,d:SIM.save(r.w)});all(r,{k:'note',t:'back',n:p.name});timer(r);tell(r)},
   set(ws,m){if(!ws.r)return;ws.p.c=int(m.c,0,N-1,ws.p.c);if(m.name!==undefined)ws.p.name=cleanName(m.name);tell(ws.r)},
-  opt(ws,m){const r=ws.r;if(!r||r.pub||r.host!==ws.p.id||r.w)return;const o=r.opt;o.stage=int(m.stage,-1,4,o.stage);o.stocks=int(m.stocks,1,5,o.stocks);o.cpu=int(m.cpu,0,4,o.cpu);o.lv=int(m.lv,0,2,o.lv);tell(r)},
+  opt(ws,m){const r=ws.r;if(!r||r.pub||r.host!==ws.p.id||r.w)return;const o=r.opt;o.stage=int(m.stage,-1,4,o.stage);o.stocks=int(m.stocks,1,5,o.stocks);o.cpu=int(m.cpu,0,4,o.cpu);o.lv=int(m.lv,0,2,o.lv);if(!(r.tr&&!r.tr.done)){const md=int(m.mode,0,1,o.mode);if(md!==o.mode){o.mode=md;r.tr=null}}tell(r)},
   start(ws){const r=ws.r;if(!r||r.pub||r.host!==ws.p.id)return;start(r)},
   away(ws,m){if(ws.p){ws.p.away=m.v?1:0;ws.p.mask=0}},
   leave(ws){if(ws.r)leave(ws.p,ws.r,true)},
