@@ -111,7 +111,7 @@ claude-share{--claude-color:#24152b;--claude-background:#fff7e3;--claude-radius:
 <h3 id="pName" style="font-size:18px"></h3><ul class="moves" id="pMoves"></ul></div></section>
 <section id="help" class="scr" hidden><div class="top"><h2>How to play</h2><button data-go="helpX" data-focus>Done</button></div>
 <p>Hits raise a fighter's damage number. The higher it climbs, the farther they fly. Send them off the edge of the arena to take a life.</p>
-<div class="two"><div id="hTouch"><h3>Touch</h3><div class="ctl"><b>Stick</b><span>Move and aim. Pull down to drop through a roof or fall faster.</span><b>Jump</b><span>Tap again in the air for extra jumps.</span><b>Light</b><span>Quick hits. Aim with the stick for different ones.</span><b>Heavy</b><span>Slow knockout moves: plain, sideways and down.</span><b>Dodge</b><span>A short dash that nothing can hit.</span><b>Riot</b><span>Lights up when your meter is full.</span></div></div>
+<div class="two"><div id="hTouch"><h3>Touch</h3><div class="ctl"><b>Stick</b><span>Move and aim. Pull down to drop through a roof or fall faster.</span><b>Jump</b><span>Tap again in the air for a second jump.</span><b>Light</b><span>Quick hits. Aim with the stick for different ones.</span><b>Heavy</b><span>Slow knockout moves: plain, sideways and down.</span><b>Dodge</b><span>A short dash that nothing can hit.</span><b>Riot</b><span>Lights up when your meter is full.</span></div></div>
 <div id="hKeys"><h3>Keyboard</h3><div class="ctl"><b>A D or ← →</b><span>Move</span><b>W, ↑ or Space</b><span>Jump, and again in the air</span><b>S or ↓</b><span>Drop through roofs, fall faster</span><b>J or Z</b><span>Light attack</span><b>K or X</b><span>Heavy attack</span><b>L or C</b><span>Dodge</span><b>I or V</b><span>Riot move when the meter is full</span><b>Esc</b><span>Pause</span></div></div>
 <div><h3>Two on one keyboard</h3><div class="ctl"><b>Player 1</b><span>WASD to move, F light, G heavy, H dodge, R riot</span><b>Player 2</b><span>Arrows to move, K light, L heavy, the key right of L to dodge, O riot</span><b>Gamepads</b><span>Where your browser allows them: A jump, X light, B or Y heavy, right bumper dodge, left bumper riot</span></div></div></div>
 <div id="hOnl" hidden><h3>Online</h3><p>Quick match pairs you with anyone who is playing now. For friends, create a room and send them the link or the four-letter code. Up to five can fight, and computers can fill the empty places. If you lose connection, you have 15 seconds to get back in.</p></div>
@@ -199,7 +199,7 @@ const sig=o=>mv(Object.assign({s:16,a:6,r:24,dmg:16,kb:10,g:12,ang:35,sig:1},o))
 const ROSTER=[
 {id:'juno',name:'Juno',role:'Signal courier',weapon:'Twin signal flags',bio:'Runs messages between the islands and has never once used a ladder.',
  trait:'Tailwind',traitTxt:'Dodge recharges almost twice as fast.',
- st:{pw:0.974,sp:7.7,jv:15.2,wt:.95,jumps:3,h:88},bars:[5,3,3,3],reach:98,
+ st:{pw:0.974,sp:7.7,jv:15.2,wt:.95,jumps:2,h:88},bars:[5,3,3,3],reach:98,
  mv:Object.assign(kit(98,50,-1,.96),{
   nh:sig({n:'Semaphore Spin',d:'Flags whirl overhead and carry them up.',s:13,a:20,r:17,dmg:4,multi:5,kb:10.5,g:12.5,ang:84,anim:'whirl',hb:[[0,-112,50],[0,-62,44]]}),
   sh:sig({n:'Express Dash',d:'A long sprint with both flags out front.',s:13,a:12,r:20,dmg:16,kb:10,g:12,ang:31,anim:'dash',vel:17,hb:[[42,-48,38],[84,-38,24]]}),
@@ -208,7 +208,7 @@ const ROSTER=[
 
 {id:'nana',name:'Nana Crumb',role:'Retired baker',weapon:'Rolling pin',bio:'Four foot ten. Wakes at 3 a.m. Hits like a delivery truck.',
  trait:'Warm bread',traitTxt:'Heals 20 damage every time she scores a knockout.',
- st:{pw:0.974,sp:6.1,jv:14.9,wt:1.07,jumps:3,h:78},bars:[2,5,4,3],reach:100,
+ st:{pw:0.974,sp:6.1,jv:14.9,wt:1.07,jumps:2,h:78},bars:[2,5,4,3],reach:100,
  mv:Object.assign(kit(100,42,2,1.16),{
   nh:sig({n:'Rise and Dough',d:'An underhand swing that launches skyward.',s:15,a:7,r:23,dmg:18,kb:10.5,g:13.5,ang:82,anim:'upper',hb:[[58,-58,38],[40,-105,40],[0,-128,36]]}),
   sh:sig({n:'Runaway Pin',d:'Bowls the pin along the floor.',s:17,a:4,r:22,anim:'bowl',rng:[30,420,-60,0],on(w,f,k){if(k===0)shot(w,f,{type:'pin',x:46,y:-24,vx:10.5,vy:0,grav:.8,roll:1,r:25,life:74,dmg:14,kb:9,g:10.5,ang:38})}}),
@@ -217,7 +217,7 @@ const ROSTER=[
 
 {id:'clang',name:'Clang',role:'Runaway town bell',weapon:'Bell clapper',bio:'Got tired of being hit on the hour, every hour.',
  trait:'Cast bronze',traitTxt:'Small hits cannot interrupt any heavy attack.',
- st:{pw:1.007,sp:6.2,jv:15.1,wt:1.16,jumps:3,h:94},bars:[1,5,5,3],reach:104,armor:1,
+ st:{pw:.5035,sp:6.2,jv:15.1,wt:1.16,jumps:2,h:94},bars:[1,1,5,3],reach:104,armor:1,
  mv:Object.assign(kit(104,50,2,1.2),{
   nh:sig({n:'Noon Bell',d:'Rings out in every direction.',s:14,a:15,r:24,anim:'ring',rng:[-110,110,-160,40],on(w,f,k){if(k===0)shot(w,f,{type:'ring',x:0,y:-50,r:30,grow:5.3,life:15,dmg:16.5,kb:10.8,g:11.8,ang:46,out:1,thru:1,pin:1,pierce:9})}}),
   sh:sig({n:'Clapper Charge',d:'An armoured charge, bell first.',s:14,a:14,r:22,dmg:20,kb:10.8,g:13.2,ang:33,anim:'dash',vel:14.8,hb:[[36,-50,48],[92,-40,26]]}),
@@ -226,7 +226,7 @@ const ROSTER=[
 
 {id:'rado',name:'Rado',role:'Prize radish',weapon:'Boxing gloves',bio:'Won first place at the harvest fair. Then won the fight after it.',
  trait:'Hot-headed',traitTxt:'Hits harder the more damage he has taken.',
- st:{pw:0.897,sp:7.1,jv:15.2,wt:1.03,jumps:3,h:84},bars:[4,4,4,1],reach:66,
+ st:{pw:0.897,sp:7.1,jv:15.2,wt:1.03,jumps:2,h:84},bars:[4,4,4,1],reach:66,
  mv:Object.assign(kit(70,46,-1,1.1,{sl:{anim:'punch',push:9},nl:{anim:'punch'},sa:{anim:'punch'},ul:{anim:'upper'}}),{
   nh:sig({n:'Root to Shoot',d:'A rising uppercut that leaves the ground.',s:12,a:14,r:24,dmg:18,kb:10.5,g:13,ang:84,anim:'upper',hop:[2,-12.5],hb:[[28,-92,38],[26,-48,32]]}),
   sh:sig({n:'Haymaker',d:'Long wind-up, armoured, enormous.',s:21,a:7,r:23,dmg:22,kb:11.5,g:14.5,ang:30,anim:'punch',vel:14,armor:1,fx:'boom',hb:[[58,-50,42]]}),
@@ -234,8 +234,8 @@ const ROSTER=[
   ul2:sig({n:'Harvest Rush',d:'Forty-odd punches and one more to finish.',s:12,a:48,r:18,dmg:3,fin:15,multi:5,kb:13,g:14,ang:32,anim:'flurry',vel:8.5,armor:1,hb:[[50,-50,50]]})})},
 
 {id:'vesper',name:'Vesper',role:'Moth dancer',weapon:'War fans',bio:'Drawn to bright lights, loud music and exposed ledges.',
- trait:'Powdered wings',traitTxt:'Has one more jump than anyone else and falls slowly.',
- st:{pw:1.24,sp:7,jv:14,wt:.86,jumps:4,h:88,grav:.84},bars:[4,3,2,3],reach:82,
+ trait:'Powdered wings',traitTxt:'Falls slowly, so she floats further between jumps.',
+ st:{pw:1.24,sp:7,jv:14,wt:.86,jumps:2,h:88,grav:.84},bars:[4,3,2,3],reach:82,
  mv:Object.assign(kit(86,50,-1,.98),{
   nh:sig({n:'Moon Dust',d:'A cloud of stinging dust hangs overhead.',s:13,a:12,r:17,anim:'raise',rng:[-60,60,-190,-30],on(w,f,k){if(k===0)shot(w,f,{type:'dust',x:0,y:-104,r:60,life:44,every:10,dmg:4,kb:6,g:1.5,ang:85,thru:1,pierce:9,fin:{dmg:9,kb:10,g:12.5,ang:85}})}}),
   sh:sig({n:'Cross Gale',d:'Two blades of wind that cross in the middle.',s:14,a:4,r:20,anim:'toss',rng:[30,380,-110,0],on(w,f,k){if(k===0)for(const[y,b]of[[-84,1.5],[-24,-1.5]])shot(w,f,{type:'gale',x:44,y,vx:12,vy:b,r:21,life:31,dmg:8,kb:8,g:7.6,ang:32,thru:1})}}),
@@ -244,7 +244,7 @@ const ROSTER=[
 
 {id:'stilts',name:'Sir Stilts',role:'Heron knight',weapon:'Long pike',bio:'Took an oath of chivalry. Also eats frogs, which is awkward.',
  trait:'Long reach',traitTxt:'The farthest-reaching attacks on the islands.',
- st:{pw:1.29,sp:6.9,jv:15.4,wt:.97,jumps:3,h:98},bars:[3,4,3,5],reach:128,
+ st:{pw:1.29,sp:6.9,jv:15.4,wt:.97,jumps:2,h:98},bars:[3,4,3,5],reach:128,
  mv:Object.assign(kit(128,56,0,1,{nl:{anim:'thrust'},sl:{anim:'thrust',push:4},sa:{anim:'thrust'}}),{
   nh:sig({n:'Sky Pike',d:'Straight up, taller than most buildings.',s:14,a:7,r:21,dmg:17,kb:10.5,g:13,ang:86,anim:'skypike',hb:[[10,-112,28],[10,-158,28],[10,-200,26]]}),
   sh:sig({n:'Long Goodbye',d:'One very, very long thrust.',s:17,a:6,r:24,dmg:18,kb:10.5,g:13,ang:28,anim:'lunge',push:7,hb:[[26,-56,24],[66,-56,24],[114,-56,24],[164,-56,27]]}),
@@ -252,8 +252,8 @@ const ROSTER=[
   ul2:sig({n:'Pike Rain',d:'Calls in the rest of his order, point first.',s:14,a:56,r:16,anim:'raise',rng:[40,480,-220,60],on(w,f,k){if(k>=0&&k%5===0)shot(w,f,{type:'pike',x:60+(k*37%390),y:-560,vx:1.5,vy:19,r:20,ry:52,life:60,dmg:k>=50?13:6,kb:k>=50?12:7.5,g:k>=50?12:5,ang:62})}})})},
 
 {id:'burble',name:'Burble',role:'Soda chemist',weapon:'Seltzer cannon',bio:'Believes every problem is a pressure problem.',
- trait:'Carbonated',traitTxt:'His extra jumps spray soda on anyone underneath.',
- st:{pw:0.917,sp:6.6,jv:15.6,wt:1,jumps:3,h:74},bars:[3,3,3,5],reach:84,
+ trait:'Carbonated',traitTxt:'His air jump sprays soda on anyone underneath.',
+ st:{pw:0.917,sp:6.6,jv:15.6,wt:1,jumps:2,h:74},bars:[3,3,3,5],reach:84,
  mv:Object.assign(kit(88,40,0,1,{nl:{anim:'thrust'},sl:{anim:'bash'},sa:{anim:'bash'}}),{
   nh:sig({n:'Geyser',d:'A column of soda straight up.',s:13,a:16,r:19,dmg:15,kb:10,g:12,ang:87,anim:'skyshot',fx:'geyser',hb:[[16,-96,32],[16,-150,32],[16,-204,30]]}),
   sh:sig({n:'Cork Shot',d:'Fast, flat and stings from far away.',s:16,a:3,r:23,anim:'shoot',rng:[60,640,-58,-22],on(w,f,k){if(k===0)shot(w,f,{type:'cork',x:72,y:-40,vx:19,vy:0,r:15,life:38,dmg:14,kb:9.5,g:10.5,ang:30})}}),
@@ -262,7 +262,7 @@ const ROSTER=[
 
 {id:'mizzle',name:'Mizzle',role:'Rainy-day fox',weapon:'Umbrella',bio:'Has not been dry since spring and is taking it out on everybody.',
  trait:'Glide',traitTxt:'Hold jump to drift down under the umbrella.',
- st:{pw:0.906,sp:7.2,jv:15,wt:.95,jumps:3,h:86},bars:[4,3,3,4],reach:106,glide:1,
+ st:{pw:0.906,sp:7.2,jv:15,wt:.95,jumps:2,h:86},bars:[4,3,3,4],reach:106,glide:1,
  mv:Object.assign(kit(104,48,0,1,{nl:{anim:'thrust'},sl:{anim:'thrust'}}),{
   nh:sig({n:'Pop Up',d:'Snaps open overhead. Sends shots back.',s:12,a:11,r:21,dmg:16,kb:10,g:12.5,ang:86,anim:'popup',open:1,reflect:1,hb:[[4,-124,52]]}),
   sh:sig({n:'Crosswind',d:'Opens forward with a gust. Sends shots back.',s:15,a:9,r:21,dmg:17,kb:10.2,g:12.5,ang:33,anim:'popout',open:1,reflect:1,push:6,hb:[[84,-50,52]]}),
@@ -271,7 +271,7 @@ const ROSTER=[
 
 {id:'brom',name:'Brom',role:'Star-nosed mole miner',weapon:'Pickaxe',bio:'Dug straight up by mistake one morning and decided he liked the view.',
  trait:'Hard hat',traitTxt:'Shakes off hits faster than anyone else.',
- st:{pw:0.803,sp:5.9,jv:14.7,wt:1.12,jumps:3,h:80},bars:[2,4,4,3],reach:98,
+ st:{pw:0.803,sp:5.9,jv:14.7,wt:1.12,jumps:2,h:80},bars:[2,4,4,3],reach:98,
  mv:Object.assign(kit(98,44,1,1.06,{sl:{anim:'bash'},sa:{anim:'bash'}}),{
   nh:sig({n:'Ceiling Breaker',d:'A huge overhead swing that knocks rivals skyward.',s:15,a:8,r:22,dmg:17,kb:10.5,g:13,ang:86,anim:'over',hb:[[46,-60,34],[22,-112,38],[-14,-130,34]]}),
   sh:sig({n:'Rock Toss',d:'Flings three lumps of rock in an arc.',s:15,a:4,r:21,anim:'toss',rng:[30,430,-190,0],on(w,f,k){if(k===0)for(const[a,b]of[[9.5,-11],[12.5,-7.5],[7,-14]])shot(w,f,{type:'rock',x:46,y:-60,vx:a,vy:b,grav:.62,r:16,life:60,dmg:8,kb:8.5,g:8.6,ang:40})}}),
@@ -280,7 +280,7 @@ const ROSTER=[
 
 {id:'skip',name:'Skip',role:'River otter',weapon:'Driftwood boomerang',bio:'Throws it, catches it, throws it again. Has been doing this since breakfast.',
  trait:'Good catch',traitTxt:'Catching his boomerang fills some of his Riot meter.',
- st:{pw:0.87,sp:7.4,jv:15.4,wt:.9,jumps:3,h:82},bars:[4,3,2,4],reach:84,
+ st:{pw:0.87,sp:7.4,jv:15.4,wt:.9,jumps:2,h:82},bars:[4,3,2,4],reach:84,
  mv:Object.assign(kit(84,46,-1,.98,{nl:{anim:'jab'},sl:{anim:'swing'}}),{
   nh:sig({n:'Skyward Skip',d:'Straight up, then straight back down.',s:13,a:4,r:16,anim:'raise',rng:[-60,90,-330,0],on(w,f,k){if(k===0)shot(w,f,{type:'rang',x:14,y:-96,vx:0,vy:-19,drag:.9,ret:15,spd:15,r:24,life:80,dmg:10,kb:9.6,g:11.4,ang:86,thru:1,pierce:9})}}),
   sh:sig({n:'Long Return',d:'Out across the arena and home again, hitting both ways.',s:13,a:4,r:16,anim:'toss',rng:[30,430,-110,0],on(w,f,k){if(k===0)shot(w,f,{type:'rang',x:40,y:-50,vx:19,vy:0,drag:.93,ret:19,spd:16,r:24,life:90,dmg:9,kb:9.2,g:10.6,ang:34,thru:1,pierce:9})}}),
@@ -289,7 +289,7 @@ const ROSTER=[
 
 {id:'boz',name:'Boz',role:'Hippo in a puffer jacket',weapon:'Whatever junk food is in his pockets',bio:'Wears his puffer jacket in every weather and keeps a snack in every pocket.',
  trait:'Big appetite',traitTxt:'Every rival he swallows heals him 10 damage.',
- st:{pw:1,sp:5.6,jv:14.4,wt:1.22,jumps:3,h:92},bars:[1,4,5,3],reach:94,
+ st:{pw:1,sp:5.6,jv:14.4,wt:1.22,jumps:2,h:92},bars:[1,4,5,3],reach:94,
  mv:Object.assign(kit(94,48,1,1.1,{nl:{anim:'jab'},sl:{anim:'swing'},dl:{anim:'sweep'},ul:{anim:'over'},sa:{anim:'swing'}}),{
   nh:sig({n:'Fry Fountain',d:'A handful of fries sprays up into the air.',s:14,a:4,r:22,anim:'raise',rng:[-110,150,-250,0],on(w,f,k){if(k===0)[[-4.4,-14.5],[-1.5,-16.5],[1.5,-16.5],[4.4,-14.5]].forEach(([vx,vy],i)=>shot(w,f,{type:'fry',x:20,y:-96,vx,vy,grav:.55,r:13,ry:17,life:46,dmg:3.6,kb:7.4,g:7.6,ang:84,rot:(i-1.5)*.4}))}}),
   sh:sig({n:'Burger Bounce',d:'Hurls a giant burger that bounces along the floor.',s:15,a:4,r:20,anim:'toss',rng:[30,450,-130,0],on(w,f,k){if(k===0)shot(w,f,{type:'burger',x:40,y:-66,vx:8.6,vy:-7.4,grav:.72,roll:1,bounce:1,r:21,life:56,dmg:13,kb:9.6,g:10.8,ang:40})}}),
@@ -297,7 +297,7 @@ const ROSTER=[
   ul2:sig({n:'All You Can Eat',d:'Inhales nearby rivals, chews, then spits them out. The more damage they have, the farther they fly.',s:16,a:80,r:22,anim:'gulp',eat:1,armor:1,rng:[-30,390,-180,100],on(w,f,k){gulp(w,f,k)}})})},
 {id:'ferrox',name:'Ferrox',role:'Scrap-metal robot cat',weapon:'Metal claws',bio:'Put himself together in a junkyard one night and has been fixing himself ever since.',
  trait:'Self-repair',traitTxt:'Heals 2 damage every 5 seconds.',
- st:{pw:1.25,sp:7,jv:15.6,wt:1.01,jumps:3,h:84},bars:[5,3,2,2],reach:72,
+ st:{pw:1.25,sp:7,jv:15.6,wt:1.01,jumps:2,h:84},bars:[5,3,2,2],reach:72,
  mv:Object.assign(kit(72,46,-2,.95,{nl:{anim:'jab'},sl:{anim:'swing'},dl:{anim:'sweep'},sa:{anim:'swing'}}),{
   nh:sig({n:'Can Opener',d:'A rising double claw slash that launches rivals upward.',s:12,a:8,r:18,dmg:14.5,kb:9.6,g:12.2,ang:84,anim:'upper',hop:[1.5,-9],hb:[[28,-58,30],[18,-100,30]]}),
   sh:sig({n:'Pounce',d:'Leaps forward claws first.',s:12,a:14,r:20,dmg:13,kb:9.4,g:10.8,ang:36,anim:'lunge',vel:14.5,hb:[[42,-42,32]]}),
@@ -307,7 +307,7 @@ const ROSTER=[
     if(k<52)for(const v of w.fs){if(v.team===f.team||!canHit(v))continue;const dx=f.x-v.x,dy=f.y-v.y;if(Math.abs(dx)>300*f.s||Math.abs(dy)>180*f.s||Math.abs(dx)<40)continue;v.vx=clamp(v.vx+Math.sign(dx)*.9,-9,9);v.lastBy=f.i;v.lastT=300}}})})},
 {id:'rocco',name:'Rocco',role:'Street gambler',weapon:'Lucky dice knuckles',bio:'Says he has never lost a bet. Nobody has ever checked.',
  trait:'Jackpot',traitTxt:'His hits fill a jackpot meter. When it is full, Down + Heavy spins the reels for Jackpot Mode.',
- st:{pw:1.24,sp:6.8,jv:15.4,wt:1.05,jumps:3,h:90},bars:[4,4,3,2],reach:72,
+ st:{pw:1.24,sp:6.8,jv:15.4,wt:1.05,jumps:2,h:90},bars:[4,4,3,2],reach:72,
  mv:Object.assign(kit(72,50,-1,1.08,{nl:{anim:'jab'},sl:{anim:'punch'},dl:{anim:'sweep'},ul:{anim:'upper'},sa:{anim:'punch'}}),{
   nh:sig({n:'Rapid Punches',d:'A storm of fast punches that ends with a heavy one.',s:10,a:20,r:16,multi:4,dmg:3,fin:11,kb:10.4,g:12.4,ang:38,anim:'flurry',vel:4,hb:[[52,-58,34],[30,-58,30]]}),
   sh:sig({n:'Lucky Strike',d:'A lunging haymaker. Sometimes it lands lucky for almost double damage.',s:13,a:8,r:20,dmg:15,kb:10,g:12,ang:36,anim:'punch',vel:9,luck:1,hb:[[50,-58,32]]}),
@@ -2285,12 +2285,14 @@ function finish(){const w=M.w,win=w.fs[w.winner],mode=M.mode,me=mode==='arcade'&
   $('#resB').innerHTML=a.map((b,i)=>`<button class="${i?'':'main'}" data-go="${b[0]}"${i?'':' data-focus'}>${b[1]}</button>`).join('');
   const lab=M.labels[w.winner]||'',who=mode==='duo'?(w.winner<2?'Player '+(w.winner+1):lab):mode==='arcade'?(win.team===0?'You':'CPU'):lab;mvpShow(win,w.winner,who)}
 /* What's new: shown once to everyone who opens the game after an update. Newest update first. */
-const NEWS=[{v:'2026-12-20d',d:'20 December',t:'Tournaments and a new fighter',items:[
+const NEWS=[{v:'2026-12-20f',d:'20 December',t:'Tournaments and a new fighter',items:[
+  ['Double jumps only','Every fighter now gets one jump from the ground and one in the air. Vesper no longer has an extra jump, but she still falls slowly.'],
   ['Online tournaments','In a private room the host can switch Mode to Tournament. Up to 8 players, computers fill any empty places, and the bracket runs from quarter-finals to the final.'],
   ['Watch the matches','One match is played at a time. Everyone else watches it live, then the bracket shows who goes through. The winner gets a champion MVP screen.'],
   ['Rocco joins the fight','A street gambler with lucky dice knuckles. His Lucky Strike can land for almost double damage.'],
   ['Jackpot meter','Rocco\'s hits fill a purple meter under his name. When it flashes, Down + Heavy spins the reels. Three sevens start Jackpot Mode: faster, stronger, always lucky, with its own music.'],
-  ['All In','His Riot pulls a giant slot machine that rains coins on his rival.']]},
+  ['All In','His Riot pulls a giant slot machine that rains coins on his rival.'],
+  ['Clang nerf','Clang\'s power is cut by 50%. His hits do half the damage and push rivals less far.']]},
   {v:'2026-12-20c',d:'20 December',t:'New fighter: Ferrox',items:[
   ['Ferrox joins the fight','A scrap-metal robot cat who put himself together in a junkyard. His claws never go back in.'],
   ['Self-repair','Ferrox heals 2 damage every 5 seconds.'],
